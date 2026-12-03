@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="475" viewBox="0 0 1200 475" role="img" aria-labelledby="title description">
+  <title id="title">Sprint Blitz logo</title>
+  <desc id="description">A navy and violet sprint board logo with the Sprint Blitz name.</desc>
+  <rect width="1200" height="475" rx="36" fill="#f8fafc"/>
+  <g transform="translate(155 112)">
+    <rect x="0" y="0" width="250" height="250" rx="52" fill="#312e81"/>
+    <rect x="34" y="42" width="54" height="166" rx="20" fill="#818cf8"/>
+    <rect x="98" y="42" width="54" height="122" rx="20" fill="#a78bfa"/>
+    <rect x="162" y="42" width="54" height="82" rx="20" fill="#c4b5fd"/>
+    <path d="M30 186h190" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+  </g>
+  <text x="470" y="220" fill="#1e1b4b" font-family="Inter, Arial, sans-serif" font-size="105" font-weight="800">Sprint</text>
+  <text x="470" y="325" fill="#6366f1" font-family="Inter, Arial, sans-serif" font-size="105" font-weight="800">Blitz</text>
+  <text x="477" y="372" fill="#64748b" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="600">PLAN • BUILD • DELIVER</text>
+</svg>

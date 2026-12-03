@@ -102,6 +102,12 @@ interface WorkspaceContextValue {
   setFilters: React.Dispatch<React.SetStateAction<FilterState>>;
   filterOpen: boolean;
   setFilterOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  focusMode: boolean;
+  toggleFocusMode: () => void;
+  boardState: 'normal' | 'loading' | 'empty';
+  setBoardState: (state: 'normal' | 'loading' | 'empty') => void;
+  backlogTab: 'all' | 'ready' | 'unestimated';
+  setBacklogTab: (tab: 'all' | 'ready' | 'unestimated') => void;
   selectedTaskId: string | null;
   setSelectedTaskId: (id: string | null) => void;
   isNewTaskOpen: boolean;
@@ -128,6 +134,9 @@ interface WorkspaceContextValue {
   signOut: () => Promise<void>;
   onboardingState: OnboardingState;
   onboardingRole: OnboardingRole | null;
+  onboardingSuccess: boolean;
+  beginOnboardingSuccess: () => void;
+  dismissOnboardingSuccess: () => void;
   onboardingError: string | null;
   workspaceName: string | null;
   setupCompleted: boolean;
@@ -153,6 +162,8 @@ const STORAGE_TASKS_KEY = 'sb_tasks_v1';
 const STORAGE_SETTINGS_KEY = 'sb_settings_v1';
 const STORAGE_THEME_KEY = 'sb_theme';
 const STORAGE_LANG_KEY = 'sb_lang';
+const STORAGE_SIDEBAR_KEY = 'sb_collapsed';
+const STORAGE_FOCUS_KEY = 'sb_focus';
 
 const LOCAL_SPRINTS: SprintInfo[] = [
   { id: 'sprint-24', sequence: 24, name: 'Sprint 24: Core Updates', status: 'active', goal: null },
@@ -178,15 +189,30 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<WorkspaceSettings>(INITIAL_SETTINGS);
   const [activeView, setActiveView] = useState<NavView>('active-sprint');
   const [viewMode, setViewMode] = useState<ViewMode>('board');
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    if (typeof window === 'undefined') return 'light';
+    const saved = localStorage.getItem(STORAGE_THEME_KEY);
+    if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      return 'dark';
+    }
+    return 'light';
+  });
   const [lang, setLangState] = useState<Language>('en');
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => typeof window !== 'undefined' && localStorage.getItem(STORAGE_SIDEBAR_KEY) === '1');
   const [filters, setFilters] = useState<FilterState>({
     search: '',
     signal: 'all',
     assigneeId: 'all',
   });
   const [filterOpen, setFilterOpen] = useState(false);
+  const [focusMode, setFocusMode] = useState(() => typeof window !== 'undefined' && localStorage.getItem(STORAGE_FOCUS_KEY) === '1');
+  const toggleFocusMode = useCallback(() => setFocusMode((prev) => {
+    const next = !prev;
+    try { localStorage.setItem(STORAGE_FOCUS_KEY, next ? '1' : '0'); } catch {}
+    return next;
+  }), []);
+  const [boardState, setBoardState] = useState<'normal' | 'loading' | 'empty'>('normal');
+  const [backlogTab, setBacklogTab] = useState<'all' | 'ready' | 'unestimated'>('all');
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [isNewTaskOpen, setIsNewTaskOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -203,6 +229,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const [onboardingRole, setOnboardingRole] = useState<OnboardingRole | null>(
     backend === 'local' ? 'owner' : null
   );
+  const [onboardingSuccess, setOnboardingSuccess] = useState(false);
   const [onboardingError, setOnboardingError] = useState<string | null>(null);
   const [workspaceName, setWorkspaceName] = useState<string | null>(
     backend === 'local' ? 'Sprint Blitz' : null
@@ -331,10 +358,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 
     try {
       const savedTheme = localStorage.getItem(STORAGE_THEME_KEY);
-      if (savedTheme === 'dark') {
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
         setTheme('dark');
         document.documentElement.classList.add('dark');
       } else {
+        setTheme('light');
         document.documentElement.classList.remove('dark');
       }
 
@@ -496,7 +524,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toggleSidebar = useCallback(() => {
-    setSidebarCollapsed((prev) => !prev);
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try { localStorage.setItem(STORAGE_SIDEBAR_KEY, next ? '1' : '0'); } catch {}
+      return next;
+    });
   }, []);
 
   const nextTaskKey = useMemo(() => {
@@ -1169,6 +1201,15 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     setJoinCode(null);
     setCurrentRole(null);
     setCurrentMemberId(null);
+    setOnboardingSuccess(false);
+  }, []);
+
+  const beginOnboardingSuccess = useCallback(() => {
+    setOnboardingSuccess(true);
+  }, []);
+
+  const dismissOnboardingSuccess = useCallback(() => {
+    setOnboardingSuccess(false);
   }, []);
 
   const value = useMemo<WorkspaceContextValue>(
@@ -1191,6 +1232,12 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       setFilters,
       filterOpen,
       setFilterOpen,
+      focusMode,
+      toggleFocusMode,
+      boardState,
+      setBoardState,
+      backlogTab,
+      setBacklogTab,
       selectedTaskId,
       setSelectedTaskId,
       isNewTaskOpen,
@@ -1217,6 +1264,9 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       signOut,
       onboardingState,
       onboardingRole,
+      onboardingSuccess,
+      beginOnboardingSuccess,
+      dismissOnboardingSuccess,
       onboardingError,
       workspaceName,
       setupCompleted,
@@ -1249,6 +1299,10 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       toggleSidebar,
       filters,
       filterOpen,
+      focusMode,
+      toggleFocusMode,
+      boardState,
+      backlogTab,
       selectedTaskId,
       isNewTaskOpen,
       nextTaskKey,
@@ -1273,6 +1327,9 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       signOut,
       onboardingState,
       onboardingRole,
+      onboardingSuccess,
+      beginOnboardingSuccess,
+      dismissOnboardingSuccess,
       onboardingError,
       workspaceName,
       setupCompleted,

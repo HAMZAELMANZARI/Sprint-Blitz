@@ -9,49 +9,33 @@ export function SignalBadge({ signal }: { signal: TaskSignal }) {
 
   if (signal === 'none') return null;
 
-  if (signal === 'urgent') {
-    return (
-      <span
-        role="status"
-        className="inline-flex items-center px-2 py-0.5 rounded bg-warning-container text-on-warning-container text-xs font-medium whitespace-nowrap shrink-0"
-      >
-        {t.tagUrgent}
-      </span>
-    );
-  }
+  const label =
+    signal === 'urgent'
+      ? t.tagUrgent
+      : signal === 'bug'
+        ? t.tagBug
+        : signal === 'verified'
+          ? t.tagVerified
+          : t.tagReady;
 
-  if (signal === 'bug') {
-    return (
-      <span
-        role="status"
-        className="inline-flex items-center px-2 py-0.5 rounded bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container text-xs font-medium whitespace-nowrap shrink-0"
-      >
-        {t.tagBug}
-      </span>
-    );
-  }
+  const isDanger = signal === 'urgent' || signal === 'bug';
 
-  if (signal === 'verified') {
-    return (
+  return (
+    <span
+      role="status"
+      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-label-md whitespace-nowrap shrink-0 ${
+        isDanger
+          ? 'bg-light-error-container/60 text-light-on-error-container dark:bg-dark-error-container/50 dark:text-dark-on-error-container'
+          : 'bg-success-container/70 text-on-success-container dark:bg-success/20 dark:text-success-container'
+      }`}
+    >
       <span
-        role="status"
-        className="inline-flex items-center px-2 py-0.5 rounded bg-success-container text-on-success-container text-xs font-medium whitespace-nowrap shrink-0"
-      >
-        {t.tagVerified}
-      </span>
-    );
-  }
-
-  if (signal === 'ready') {
-    return (
-      <span
-        role="status"
-        className="inline-flex items-center px-2 py-0.5 rounded bg-success-container text-on-success-container text-xs font-medium whitespace-nowrap shrink-0"
-      >
-        {t.tagReady}
-      </span>
-    );
-  }
-
-  return null;
+        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+          isDanger ? 'bg-light-error dark:bg-dark-error' : 'bg-success dark:bg-success-container'
+        }`}
+        aria-hidden="true"
+      />
+      <span>{label}</span>
+    </span>
+  );
 }

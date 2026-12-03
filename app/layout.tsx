@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Wix_Madefor_Display, Instrument_Sans, Red_Hat_Mono } from 'next/font/google';
+import { Wix_Madefor_Display, Instrument_Sans, Red_Hat_Mono, Inter } from 'next/font/google';
 import './globals.css';
 
 const wixMadefor = Wix_Madefor_Display({
@@ -23,6 +23,13 @@ const redHatMono = Red_Hat_Mono({
   display: 'swap',
 });
 
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
   title: 'Sprint Blitz — Sprint 24: Core Updates',
   description: 'Agile sprint board, backlog grooming, sprint planning, and team workload workspace.',
@@ -43,9 +50,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       dir="ltr"
-      className={`${wixMadefor.variable} ${instrumentSans.variable} ${redHatMono.variable}`}
+      className={`${wixMadefor.variable} ${instrumentSans.variable} ${redHatMono.variable} ${inter.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('sb_theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}" }} />
+      </head>
       <body
         className="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface antialiased selection:bg-light-secondary-container selection:text-light-on-secondary-container dark:selection:bg-dark-secondary-container dark:selection:text-dark-on-secondary-container"
         suppressHydrationWarning

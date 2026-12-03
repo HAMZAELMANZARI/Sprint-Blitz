@@ -5,7 +5,11 @@ import { useWorkspace } from './WorkspaceContext';
 import { OnboardingFlow } from './OnboardingFlow';
 
 export function OnboardingGate({ children }: { children: React.ReactNode }) {
-  const { backend, onboardingState } = useWorkspace();
+  const { backend, onboardingState, onboardingSuccess } = useWorkspace();
+
+  if (onboardingSuccess) {
+    return <OnboardingFlow />;
+  }
 
   if (backend === 'local' || onboardingState === 'ready') {
     return <>{children}</>;

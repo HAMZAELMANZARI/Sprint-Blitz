@@ -13,7 +13,6 @@ export function Avatar({
 }) {
   const { members } = useWorkspace();
   const member = members.find((m) => m.id === memberId);
-
   const sizeClass = size === 'md' ? 'w-8 h-8 text-xs' : 'w-7 h-7 text-xs';
 
   if (!member) {
@@ -21,10 +20,9 @@ export function Avatar({
       <div
         role="img"
         aria-label="Unassigned"
-        title="Unassigned"
         className={`${sizeClass} rounded-full flex items-center justify-center shrink-0 font-medium select-none bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant`}
       >
-        <span>?</span>
+        <span aria-hidden="true">–</span>
       </div>
     );
   }
@@ -41,7 +39,7 @@ export function Avatar({
       title={member.name}
       className={`${sizeClass} ${variantClass} rounded-full flex items-center justify-center shrink-0 font-medium select-none`}
     >
-      <span>{member.initials}</span>
+      <span aria-hidden="true">{member.initials}</span>
     </div>
   );
 }

@@ -2,12 +2,33 @@ import type { Language } from './types';
 
 export interface TranslationDict {
   dir: 'ltr' | 'rtl';
+  skipToContent: string;
   navSprint: string;
   navSprintShort: string;
   navBacklog: string;
   navRoadmap: string;
   navTeam: string;
   navSettings: string;
+  navBoard: string;
+  navPlanning: string;
+  sprintActive: string;
+  sprintDates: string;
+  daysRemaining: string;
+  focusMode: string;
+  exitFocus: string;
+  viewBoard: string;
+  viewList: string;
+  filterHeading: string;
+  filterAll: string;
+  filterUrgent: string;
+  statePreview: string;
+  stateActive: string;
+  stateLoading: string;
+  stateEmpty: string;
+  emptyTitle: string;
+  emptyBody: string;
+  toastMoved: string;
+  moveColumn: string;
   roleLead: string;
   btnFilter: string;
   btnNewTask: string;
@@ -44,6 +65,8 @@ export interface TranslationDict {
   mEstimate: string;
   mCapacity: string;
   mUnassigned: string;
+  mUrgent: string;
+  mTarget: string;
   queueTitle: string;
   tabAll: string;
   tabUnestimated: string;
@@ -60,6 +83,10 @@ export interface TranslationDict {
   sprintStarted: string;
   committedTitle: string;
   candidatesTitle: string;
+  scopeTitle: string;
+  scopeHint: string;
+  planningBacklogTitle: string;
+  addAction: string;
   teamCapTitle: string;
   commitAction: string;
   removeAction: string;
@@ -98,17 +125,57 @@ export interface TranslationDict {
   secActivity: string;
   unassigned: string;
   unscoped: string;
+  collapseSidebar: string;
+  expandSidebar: string;
+  closeNavigation: string;
+  openNavigation: string;
+  btnFocus: string;
+  notificationsCount: string;
+  notifTitle: string;
+  notifMarkAll: string;
+  menuProfile: string;
+  menuSettings: string;
+  menuHelp: string;
+  menuSignOut: string;
+  pageTitle: string;
+  pageSubtitle: string;
+  crumbProjects: string;
+  crumbAtlas: string;
+  crumbSprint24: string;
+  language: string;
+  toggleTheme: string;
 }
 
 export const TRANSLATIONS: Record<Language, TranslationDict> = {
   en: {
     dir: 'ltr',
+    skipToContent: 'Skip to content',
     navSprint: 'Active sprint',
     navSprintShort: 'Sprint',
     navBacklog: 'Backlog',
     navRoadmap: 'Roadmap',
     navTeam: 'Team',
     navSettings: 'Settings',
+    navBoard: 'Active board',
+    navPlanning: 'Sprint planning',
+    sprintActive: 'Active',
+    sprintDates: 'Nov 24 – Dec 8',
+    daysRemaining: '4 days remaining',
+    focusMode: 'Focus',
+    exitFocus: 'Exit focus',
+    viewBoard: 'Board',
+    viewList: 'List',
+    filterHeading: 'Filter tasks',
+    filterAll: 'All sprint tasks',
+    filterUrgent: 'Urgent & blockers',
+    statePreview: 'View state',
+    stateActive: 'Active board',
+    stateLoading: 'Loading skeleton',
+    stateEmpty: 'Empty board',
+    emptyTitle: 'No tasks match this view',
+    emptyBody: 'Clear your active filter or create a new task to keep Sprint 24 moving.',
+    toastMoved: 'Task moved',
+    moveColumn: 'Move to column',
     roleLead: 'Engineering Lead',
     btnFilter: 'Filter',
     btnNewTask: 'New task',
@@ -143,6 +210,8 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     mEstimate: 'Needs estimate',
     mCapacity: 'Sprint 25 capacity',
     mUnassigned: 'Unassigned',
+    mUrgent: 'Urgent items',
+    mTarget: 'Next sprint target',
     queueTitle: 'Backlog queue',
     tabAll: 'All',
     tabUnestimated: 'Unestimated',
@@ -158,6 +227,10 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     sprintStarted: 'Sprint 25 active',
     committedTitle: 'Committed to Sprint 25',
     candidatesTitle: 'Ready in backlog',
+    scopeTitle: 'Sprint 25 scope',
+    scopeHint: 'Remove an item to return it to the backlog',
+    planningBacklogTitle: 'Ready backlog',
+    addAction: 'Add',
     teamCapTitle: 'Team capacity',
     commitAction: 'Commit',
     removeAction: 'Remove',
@@ -193,15 +266,55 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     secActivity: 'Activity',
     unassigned: 'Unassigned',
     unscoped: 'Unscoped',
+    collapseSidebar: 'Collapse sidebar',
+    expandSidebar: 'Expand sidebar',
+    closeNavigation: 'Close navigation',
+    openNavigation: 'Open navigation',
+    btnFocus: 'Focus',
+    notificationsCount: 'Notifications ({count} unread)',
+    notifTitle: 'Notifications',
+    notifMarkAll: 'Mark all read',
+    menuProfile: 'Your profile',
+    menuSettings: 'Settings',
+    menuHelp: 'Help & docs',
+    menuSignOut: 'Sign out',
+    pageTitle: 'Sprint 24: Core Updates',
+    pageSubtitle: '13 tasks · Ends Dec 12',
+    crumbProjects: 'Projects',
+    crumbAtlas: 'Atlas',
+    crumbSprint24: 'Sprint 24',
+    language: 'Language',
+    toggleTheme: 'Toggle dark mode',
   },
   fr: {
     dir: 'ltr',
+    skipToContent: 'Aller au contenu',
     navSprint: 'Sprint actif',
     navSprintShort: 'Sprint',
     navBacklog: 'Backlog',
     navRoadmap: 'Feuille de route',
     navTeam: 'Équipe',
     navSettings: 'Paramètres',
+    navBoard: 'Tableau actif',
+    navPlanning: 'Planification',
+    sprintActive: 'Actif',
+    sprintDates: '24 nov – 8 déc',
+    daysRemaining: '4 jours restants',
+    focusMode: 'Focus',
+    exitFocus: 'Quitter focus',
+    viewBoard: 'Tableau',
+    viewList: 'Liste',
+    filterHeading: 'Filtrer les tâches',
+    filterAll: 'Toutes les tâches',
+    filterUrgent: 'Urgentes & bloquées',
+    statePreview: 'État d’affichage',
+    stateActive: 'Tableau actif',
+    stateLoading: 'Chargement',
+    stateEmpty: 'Tableau vide',
+    emptyTitle: 'Aucune tâche dans cette vue',
+    emptyBody: 'Réinitialisez le filtre ou ajoutez une tâche pour poursuivre le Sprint 24.',
+    toastMoved: 'Tâche déplacée',
+    moveColumn: 'Déplacer vers',
     roleLead: 'Responsable ingénierie',
     btnFilter: 'Filtrer',
     btnNewTask: 'Nouvelle tâche',
@@ -236,6 +349,8 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     mEstimate: 'À estimer',
     mCapacity: 'Capacité Sprint 25',
     mUnassigned: 'Non assignées',
+    mUrgent: 'Éléments urgents',
+    mTarget: 'Cible du prochain sprint',
     queueTitle: 'File du backlog',
     tabAll: 'Tout',
     tabUnestimated: 'Non estimées',
@@ -251,6 +366,10 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     sprintStarted: 'Sprint 25 actif',
     committedTitle: 'Engagées dans Sprint 25',
     candidatesTitle: 'Prêtes dans le backlog',
+    scopeTitle: 'Périmètre Sprint 25',
+    scopeHint: 'Retirez un élément pour le renvoyer au backlog',
+    planningBacklogTitle: 'Backlog prêt',
+    addAction: 'Ajouter',
     teamCapTitle: 'Capacité équipe',
     commitAction: 'Engager',
     removeAction: 'Retirer',
@@ -286,15 +405,55 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     secActivity: 'Activité',
     unassigned: 'Non assigné',
     unscoped: 'Non estimé',
+    collapseSidebar: 'Réduire la barre latérale',
+    expandSidebar: 'Développer la barre latérale',
+    closeNavigation: 'Fermer la navigation',
+    openNavigation: 'Ouvrir la navigation',
+    btnFocus: 'Focus',
+    notificationsCount: 'Notifications ({count} non lues)',
+    notifTitle: 'Notifications',
+    notifMarkAll: 'Tout marquer comme lu',
+    menuProfile: 'Votre profil',
+    menuSettings: 'Paramètres',
+    menuHelp: 'Aide & documentation',
+    menuSignOut: 'Se déconnecter',
+    pageTitle: 'Sprint 24 : Mises à jour',
+    pageSubtitle: '13 tâches · Fin le 12 déc.',
+    crumbProjects: 'Projets',
+    crumbAtlas: 'Atlas',
+    crumbSprint24: 'Sprint 24',
+    language: 'Langue',
+    toggleTheme: 'Basculer le mode sombre',
   },
   ar: {
     dir: 'rtl',
+    skipToContent: 'تجاوز إلى المحتوى',
     navSprint: 'السبرنت النشط',
     navSprintShort: 'السبرنت',
     navBacklog: 'قائمة الانتظار',
     navRoadmap: 'خارطة الطريق',
     navTeam: 'الفريق',
     navSettings: 'الإعدادات',
+    navBoard: 'اللوحة النشطة',
+    navPlanning: 'تخطيط السبرنت',
+    sprintActive: 'نشط',
+    sprintDates: '24 نوفمبر – 8 ديسمبر',
+    daysRemaining: '4 أيام متبقية',
+    focusMode: 'تركيز',
+    exitFocus: 'إنهاء التركيز',
+    viewBoard: 'لوحة',
+    viewList: 'قائمة',
+    filterHeading: 'تصفية المهام',
+    filterAll: 'كل مهام السبرنت',
+    filterUrgent: 'العاجلة والمعوقة',
+    statePreview: 'معاينة الحالة',
+    stateActive: 'اللوحة النشطة',
+    stateLoading: 'حالة التحميل',
+    stateEmpty: 'لوحة فارغة',
+    emptyTitle: 'لا توجد مهام مطابقة',
+    emptyBody: 'قم بإزالة التصفية أو أضف مهمة جديدة لمواصلة العمل في السبرنت 24.',
+    toastMoved: 'تم نقل المهمة',
+    moveColumn: 'نقل إلى العمود',
     roleLead: 'قائدة الهندسة',
     btnFilter: 'تصفية',
     btnNewTask: 'مهمة جديدة',
@@ -329,6 +488,8 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     mEstimate: 'يحتاج تقديراً',
     mCapacity: 'سعة سبرنت ٢٥',
     mUnassigned: 'غير معين',
+    mUrgent: 'عناصر عاجلة',
+    mTarget: 'هدف السبرنت القادم',
     queueTitle: 'قائمة الانتظار',
     tabAll: 'الكل',
     tabUnestimated: 'غير مقدّر',
@@ -344,6 +505,10 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     sprintStarted: 'سبرنت ٢٥ نشط',
     committedTitle: 'المهام الملتزمة بسبرنت ٢٥',
     candidatesTitle: 'جاهزة في الانتظار',
+    scopeTitle: 'نطاق سبرنت ٢٥',
+    scopeHint: 'أزل مهمة لإعادتها إلى قائمة الانتظار',
+    planningBacklogTitle: 'المهام الجاهزة',
+    addAction: 'إضافة',
     teamCapTitle: 'سعة الفريق',
     commitAction: 'التزام',
     removeAction: 'إزالة',
@@ -379,5 +544,24 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     secActivity: 'النشاط',
     unassigned: 'غير معين',
     unscoped: 'غير مقدّر',
+    collapseSidebar: 'طي الشريط الجانبي',
+    expandSidebar: 'توسيع الشريط الجانبي',
+    closeNavigation: 'إغلاق التنقل',
+    openNavigation: 'فتح التنقل',
+    btnFocus: 'تركيز',
+    notificationsCount: 'الإشعارات ({count} غير مقروءة)',
+    notifTitle: 'الإشعارات',
+    notifMarkAll: 'تحديد الكل كمقروء',
+    menuProfile: 'ملفك الشخصي',
+    menuSettings: 'الإعدادات',
+    menuHelp: 'المساعدة والوثائق',
+    menuSignOut: 'تسجيل الخروج',
+    pageTitle: 'سبرنت ٢٤: التحديثات الأساسية',
+    pageSubtitle: '١٣ مهمة · ينتهي في ١٢ ديسمبر',
+    crumbProjects: 'المشاريع',
+    crumbAtlas: 'أطلس',
+    crumbSprint24: 'سبرنت ٢٤',
+    language: 'اللغة',
+    toggleTheme: 'تبديل الوضع الداكن',
   },
 };

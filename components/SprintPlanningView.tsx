@@ -9,9 +9,8 @@ import { SignalBadge } from './SignalBadge';
 export function SprintPlanningView() {
   const {
     tasks,
-    members,
-    settings,
     filters,
+    settings,
     t,
     setSelectedTaskId,
     assignTaskSprint,
@@ -58,21 +57,10 @@ export function SprintPlanningView() {
     .filter((item) => item.sprint === 'sprint-25')
     .reduce((acc, item) => acc + (item.estimatePts ?? 0), 0);
 
-  const availableReadyPts = readyCandidates.reduce(
-    (acc, item) => acc + (item.estimatePts ?? 0),
-    0
+  const committedPct = Math.min(
+    100,
+    Math.round((totalCommittedPts / (settings.defaultCapacityPts || 1)) * 100)
   );
-
-  const memberLoads = useMemo(() => {
-    return members.map((member) => {
-      const assignedPts = tasks
-        .filter((item) => item.sprint === 'sprint-25' && item.assigneeId === member.id)
-        .reduce((acc, item) => acc + (item.estimatePts ?? 0), 0);
-      const capacity = member.capacityPts || 1;
-      const pct = Math.min(100, Math.round((assignedPts / capacity) * 100));
-      return { member, assignedPts, pct };
-    });
-  }, [members, tasks]);
 
   const handleToggleStartSprint = () => {
     const next = !settings.sprint25Started;
@@ -85,40 +73,48 @@ export function SprintPlanningView() {
   };
 
   return (
-    <main className="flex-1 p-4 lg:p-6 flex flex-col gap-6">
-      {/* Sprint Goal & Commitment Banner */}
+    <main className="flex-1 p-4 lg:p-6 pb-24 space-y-6">
+      {/* Goal & Capacity Strip - Stacked on mobile, row on desktop */}
       <section
         aria-label="Sprint 25 goal"
-        className="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-[10px] p-4 flex flex-wrap items-center justify-between gap-4"
+        className="sb-card rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/80 dark:border-dark-outline-variant/80 p-4 lg:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-5 lg:gap-6"
       >
-        <div className="flex flex-col gap-1 max-w-prose">
-          <span className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">
+        <div className="space-y-1 max-w-2xl flex-1">
+          <span className="block text-label-md uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
             {t.goalLabel}
           </span>
-          <p className="text-base font-semibold text-light-on-surface dark:text-dark-on-surface text-pretty">
+          <p className="text-title-md text-light-on-surface dark:text-dark-on-surface text-pretty">
             {settings.sprint25Goal}
           </p>
         </div>
 
-        <div className="flex items-center gap-4 shrink-0">
-          <div className="flex flex-col items-end gap-0.5">
-            <span className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              {t.capacityLabel}
-            </span>
-            <span className="font-mono text-xs text-light-on-surface dark:text-dark-on-surface tabular-nums">
-              {totalCommittedPts} / {settings.defaultCapacityPts} pts
-            </span>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 shrink-0 w-full lg:w-auto">
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            <div className="text-start sm:text-end shrink-0">
+              <span className="block text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                {t.capacityLabel}
+              </span>
+              <span className="font-mono text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                {totalCommittedPts} / {settings.defaultCapacityPts} pts
+              </span>
+            </div>
+            <div className="flex-1 sm:flex-none sm:w-32 h-2 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
+              <div
+                className="h-full rounded-full bg-light-primary dark:bg-dark-primary transition-all duration-150"
+                style={{ width: `${committedPct}%` }}
+              />
+            </div>
           </div>
-
+          
           <button
             type="button"
             onClick={handleToggleStartSprint}
             disabled={!canManage}
             title={canManage ? undefined : 'Only the project owner can change sprint status.'}
-            className={`inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed ${
+            className={`inline-flex items-center justify-center gap-1.5 h-10 lg:h-9 px-4 w-full sm:w-auto rounded-lg text-label-lg font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed ${
               settings.sprint25Started
                 ? 'bg-success text-on-success'
-                : 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container dark:hover:text-dark-on-primary-container'
+                : 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container'
             }`}
           >
             {settings.sprint25Started && <Check className="w-4 h-4" aria-hidden="true" />}
@@ -129,268 +125,148 @@ export function SprintPlanningView() {
 
       {/* Two-Column Planning Workspace */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
-        <div className="xl:col-span-2 flex flex-col gap-6">
-          {/* Committed to Sprint 25 */}
-          <section
-            aria-labelledby="committed-heading"
-            className="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-[10px] overflow-hidden"
-          >
-            <div className="px-4 py-3 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <h2
-                  id="committed-heading"
-                  className="font-headline text-base font-semibold text-light-on-surface dark:text-dark-on-surface"
-                >
-                  {t.committedTitle}
-                </h2>
-                <span
-                  role="status"
-                  className="inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-xs tabular-nums"
-                >
-                  {committedTasks.length}
-                </span>
-              </div>
-              <span className="font-mono text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                {totalCommittedPts} pts total
-              </span>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-start border-collapse">
-                <thead>
-                  <tr className="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
-                    <th scope="col" className="py-2 px-4 text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant text-start">
-                      Key
-                    </th>
-                    <th scope="col" className="py-2 px-3 text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant text-start">
-                      Task
-                    </th>
-                    <th scope="col" className="py-2 px-3 text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant text-end">
-                      Estimate
-                    </th>
-                    <th scope="col" className="py-2 px-3 text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant text-start">
-                      Owner
-                    </th>
-                    <th scope="col" className="py-2 px-4 text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant text-end">
-                      Action
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
-                  {committedTasks.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan={5}
-                        className="py-8 text-center text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
-                      >
-                        No tasks committed to Sprint 25 yet.
-                      </td>
-                    </tr>
-                  ) : (
-                    committedTasks.map((task) => (
-                      <tr
-                        key={task.id}
-                        onClick={() => setSelectedTaskId(task.id)}
-                        className="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors cursor-pointer"
-                      >
-                        <td className="py-3 px-4 font-mono text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">
-                          {task.key}
-                        </td>
-                        <td className="py-3 px-3 text-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
-                          {task.title}
-                        </td>
-                        <td className="py-3 px-3 font-mono text-xs text-light-on-surface dark:text-dark-on-surface tabular-nums text-end whitespace-nowrap">
-                          {task.estimatePts ? `${task.estimatePts} pts` : '—'}
-                        </td>
-                        <td className="py-3 px-3 whitespace-nowrap">
-                          <Avatar memberId={task.assigneeId} />
-                        </td>
-                        <td
-                          className="py-3 px-4 text-end whitespace-nowrap"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          {canManage ? (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                assignTaskSprint(task.id, 'unscheduled');
-                                showToast(`${task.key} removed from Sprint 25`);
-                              }}
-                              className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant hover:underline rounded px-1.5 py-1 cursor-pointer"
-                            >
-                              {t.removeAction}
-                            </button>
-                          ) : (
-                            <span className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                              View only
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          {/* Ready Candidates */}
-          <section
-            aria-labelledby="candidates-heading"
-            className="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-[10px] overflow-hidden"
-          >
-            <div className="px-4 py-3 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <h2
-                  id="candidates-heading"
-                  className="font-headline text-base font-semibold text-light-on-surface dark:text-dark-on-surface"
-                >
-                  {t.candidatesTitle}
-                </h2>
-                <span
-                  role="status"
-                  className="inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-xs tabular-nums"
-                >
-                  {readyCandidates.length}
-                </span>
-              </div>
-              <span className="font-mono text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                {availableReadyPts} pts available
-              </span>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-start border-collapse">
-                <thead>
-                  <tr className="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
-                    <th scope="col" className="py-2 px-4 text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant text-start">
-                      Key
-                    </th>
-                    <th scope="col" className="py-2 px-3 text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant text-start">
-                      Task
-                    </th>
-                    <th scope="col" className="py-2 px-3 text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant text-start">
-                      Signal
-                    </th>
-                    <th scope="col" className="py-2 px-3 text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant text-end">
-                      Estimate
-                    </th>
-                    <th scope="col" className="py-2 px-3 text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant text-start">
-                      Owner
-                    </th>
-                    <th scope="col" className="py-2 px-4 text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant text-end">
-                      Action
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
-                  {readyCandidates.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan={6}
-                        className="py-8 text-center text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
-                      >
-                        No estimated backlog candidates remaining.
-                      </td>
-                    </tr>
-                  ) : (
-                    readyCandidates.map((task) => (
-                      <tr
-                        key={task.id}
-                        onClick={() => setSelectedTaskId(task.id)}
-                        className="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors cursor-pointer"
-                      >
-                        <td className="py-3 px-4 font-mono text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">
-                          {task.key}
-                        </td>
-                        <td className="py-3 px-3 text-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
-                          {task.title}
-                        </td>
-                        <td className="py-3 px-3 whitespace-nowrap">
-                          <SignalBadge signal={task.signal} />
-                        </td>
-                        <td className="py-3 px-3 font-mono text-xs text-light-on-surface dark:text-dark-on-surface tabular-nums text-end whitespace-nowrap">
-                          {task.estimatePts} pts
-                        </td>
-                        <td className="py-3 px-3 whitespace-nowrap">
-                          <Avatar memberId={task.assigneeId} />
-                        </td>
-                        <td
-                          className="py-3 px-4 text-end whitespace-nowrap"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          {canManage ? (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                assignTaskSprint(task.id, 'sprint-25');
-                                showToast(`${task.key} committed to Sprint 25`);
-                              }}
-                              className="text-xs font-medium text-light-primary dark:text-dark-primary hover:underline rounded px-1.5 py-1 cursor-pointer"
-                            >
-                              {t.commitAction}
-                            </button>
-                          ) : (
-                            <span className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                              View only
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        </div>
-
-        {/* Right Column: Team Capacity Breakdown */}
+        
+        {/* Sprint 25 Scope */}
         <section
-          aria-labelledby="capacity-heading"
-          className="bg-light-surface-container-low dark:bg-dark-surface-container-low rounded-lg p-3 flex flex-col gap-3"
+          aria-label="Sprint 25 scope"
+          className="xl:col-span-2 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/70 p-4 space-y-3"
         >
-          <div className="flex items-center justify-between px-1">
-            <h2
-              id="capacity-heading"
-              className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider"
-            >
-              {t.teamCapTitle}
-            </h2>
-            <span className="font-mono text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-              {settings.defaultCapacityPts} pts max
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <h2 className="text-label-md uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                {t.scopeTitle}
+              </h2>
+              <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                {committedTasks.length}
+              </span>
+            </div>
+            <span className="hidden sm:inline text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              {t.scopeHint}
             </span>
           </div>
 
-          <div className="flex flex-col gap-2">
-            {memberLoads.map(({ member, assignedPts, pct }) => (
-              <div
-                key={member.id}
-                className="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-[10px] p-3 flex flex-col gap-2"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <Avatar memberId={member.id} />
-                    <span className="text-sm font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
-                      {member.name}
+          <div className="space-y-2">
+            {committedTasks.length === 0 ? (
+              <p className="py-8 text-center text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                {t.committedTitle} — {t.filterAll.toLowerCase()}
+              </p>
+            ) : (
+              committedTasks.map((task) => (
+                <article
+                  key={task.id}
+                  onClick={() => setSelectedTaskId(task.id)}
+                  className="sb-card rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/80 dark:border-dark-outline-variant/80 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 cursor-pointer"
+                >
+                  <div className="min-w-0 flex items-start sm:items-center gap-2 sm:gap-3 flex-1">
+                    <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0 pt-0.5 sm:pt-0">
+                      {task.key}
+                    </span>
+                    <h3 className="text-title-sm text-light-on-surface dark:text-dark-on-surface line-clamp-2 sm:line-clamp-1 sm:truncate leading-tight">
+                      {task.title}
+                    </h3>
+                    <span className="hidden sm:inline-flex shrink-0">
+                      <SignalBadge signal={task.signal} />
                     </span>
                   </div>
-                  <span className="font-mono text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">
-                    {assignedPts} / {member.capacityPts} pts
-                  </span>
-                </div>
-                <div className="w-full h-1.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">
+
                   <div
-                    className={`h-full rounded-full transition-all duration-150 ${
-                      assignedPts > member.capacityPts
-                        ? 'bg-light-error dark:bg-dark-error'
-                        : 'bg-light-primary dark:bg-dark-primary'
-                    }`}
-                    style={{ width: `${pct}%` }}
-                  />
-                </div>
-              </div>
-            ))}
+                    className="flex items-center justify-between sm:justify-end gap-3 shrink-0 w-full sm:w-auto mt-1 sm:mt-0"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-mono-sm px-2 py-0.5 rounded-lg bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                        {task.estimatePts ?? '—'} pts
+                      </span>
+                      <Avatar memberId={task.assigneeId} />
+                    </div>
+
+                    {canManage ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          assignTaskSprint(task.id, 'unscheduled');
+                          showToast(`${task.key} removed from Sprint 25`);
+                        }}
+                        className="h-8 sm:h-9 px-3 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer"
+                      >
+                        {t.removeAction}
+                      </button>
+                    ) : (
+                      <span className="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                        View only
+                      </span>
+                    )}
+                  </div>
+                </article>
+              ))
+            )}
+          </div>
+        </section>
+
+        {/* Ready Backlog */}
+        <section
+          aria-label="Ready backlog"
+          className="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/70 p-4 space-y-3"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <h2 className="text-label-md uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                {t.planningBacklogTitle}
+              </h2>
+              <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                {readyCandidates.length}
+              </span>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            {readyCandidates.length === 0 ? (
+              <p className="py-8 text-center text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                {t.candidatesTitle}
+              </p>
+            ) : (
+              readyCandidates.map((task) => (
+                <article
+                  key={task.id}
+                  onClick={() => setSelectedTaskId(task.id)}
+                  className="sb-card rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/80 dark:border-dark-outline-variant/80 p-3 space-y-2.5 cursor-pointer"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      {task.key}
+                    </span>
+                    <SignalBadge signal={task.signal} />
+                  </div>
+                  <h3 className="text-title-sm text-light-on-surface dark:text-dark-on-surface text-pretty line-clamp-2 sm:line-clamp-none">
+                    {task.title}
+                  </h3>
+                  <div
+                    className="flex items-center justify-between gap-3 pt-1"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
+                      {task.estimatePts} pts
+                    </span>
+                    {canManage ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          assignTaskSprint(task.id, 'sprint-25');
+                          showToast(`${task.key} committed to Sprint 25`);
+                        }}
+                        className="flex-1 sm:flex-none h-8 sm:h-9 px-3 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer"
+                      >
+                        {t.addAction}
+                      </button>
+                    ) : (
+                      <span className="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                        View only
+                      </span>
+                    )}
+                  </div>
+                </article>
+              ))
+            )}
           </div>
         </section>
       </div>

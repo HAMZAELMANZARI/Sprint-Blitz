@@ -90,6 +90,39 @@
   --font-label: var(--font-instrument-sans), "Instrument Sans", sans-serif;
   --font-mono: var(--font-red-hat-mono), "Red Hat Mono", monospace;
 
+  --text-headline-lg: 28px;
+  --text-headline-lg--line-height: 34px;
+  --text-headline-lg--letter-spacing: -0.4px;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-md: 22px;
+  --text-headline-md--line-height: 28px;
+  --text-headline-md--letter-spacing: -0.25px;
+  --text-headline-md--font-weight: 600;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 22px;
+  --text-title-md--letter-spacing: -0.1px;
+  --text-title-md--font-weight: 600;
+  --text-title-sm: 14px;
+  --text-title-sm--line-height: 20px;
+  --text-title-sm--letter-spacing: 0px;
+  --text-title-sm--font-weight: 600;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--letter-spacing: 0px;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 18px;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 500;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.2px;
+  --text-label-md--font-weight: 500;
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--letter-spacing: 0.2px;
+  --text-mono-sm--font-weight: 500;
+
   --spacing-gutter-xs: 4px;
   --spacing-gutter-sm: 8px;
   --spacing-gutter-md: 12px;
@@ -97,6 +130,50 @@
   --spacing-gutter-xl: 24px;
   --spacing-section: 32px;
   --spacing-page-margin: 24px;
+
+  /* Onboarding token system */
+  --font-ob: var(--font-inter), Inter, system-ui, -apple-system, sans-serif;
+  --color-ob-bg: #FAFAF8;
+  --color-ob-surface: #FFFFFF;
+  --color-ob-surface-muted: #F3F3F0;
+  --color-ob-ink: #1A1A1A;
+  --color-ob-ink-muted: #666660;
+  --color-ob-ink-subtle: #8A8A82;
+  --color-ob-border: #E5E5E0;
+  --color-ob-border-strong: #D0D0C8;
+  --color-ob-accent: #4F46E5;
+  --color-ob-accent-hover: #4338CA;
+  --color-ob-accent-tint: #EEF2FF;
+  --color-ob-on-accent: #FFFFFF;
+  --color-ob-warning-bg: #FEF3C7;
+  --color-ob-warning-ink: #92400E;
+  --color-ob-error: #DC2626;
+  --color-ob-error-bg: #FEF2F2;
+  --color-ob-error-border: #FECACA;
+  --color-ob-success-dot: #16A34A;
+
+  --text-ob-display: 32px;
+  --text-ob-display--line-height: 40px;
+  --text-ob-display--letter-spacing: -0.02em;
+  --text-ob-display--font-weight: 600;
+  --text-ob-body-lg: 16px;
+  --text-ob-body-lg--line-height: 24px;
+  --text-ob-body-lg--font-weight: 600;
+  --text-ob-body: 16px;
+  --text-ob-body--line-height: 24px;
+  --text-ob-body--font-weight: 400;
+  --text-ob-caption: 13px;
+  --text-ob-caption--line-height: 18px;
+  --text-ob-caption--font-weight: 400;
+  --text-ob-caption-med: 13px;
+  --text-ob-caption-med--line-height: 18px;
+  --text-ob-caption-med--font-weight: 500;
+
+  --radius-ob-card: 12px;
+  --radius-ob-input: 8px;
+  --radius-ob-pill: 9999px;
+
+  --shadow-ob-soft: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
 }
 
 @layer base {
@@ -104,6 +181,27 @@
   body {
     font-family: var(--font-body);
   }
+
+  *:focus-visible {
+    outline: 2px solid #003441;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  .dark *:focus-visible {
+    outline-color: #9ACEE1;
+  }
+  .menu-row {
+    width: 100%;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 12px;
+    border-radius: 8px;
+    text-align: start;
+  }
+  .menu-row:hover { background: var(--color-light-surface-container); }
+  .dark .menu-row:hover { background: var(--color-dark-surface-container); }
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
@@ -115,6 +213,39 @@
 
   .text-pretty {
     text-wrap: pretty;
+  }
+
+  .sb-card {
+    box-shadow: 0 1px 2px rgba(0, 20, 28, 0.04);
+  }
+
+  .sb-card:hover {
+    box-shadow: 0 2px 6px rgba(0, 20, 28, 0.06);
+  }
+
+  .dark .sb-card {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
+  }
+
+  .dark .sb-card:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+  }
+
+  .sb-vertical-label {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  [dir='rtl'] .sb-vertical-label {
+    transform: rotate(0deg);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 

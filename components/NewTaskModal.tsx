@@ -90,6 +90,9 @@ export function NewTaskModal() {
     }
   };
 
+  const fieldClass =
+    'w-full h-10 px-3 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary';
+
   return (
     <AnimatePresence>
       {isNewTaskOpen && (
@@ -99,9 +102,9 @@ export function NewTaskModal() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.14 }}
+            transition={{ duration: 0.16 }}
             onClick={() => setIsNewTaskOpen(false)}
-            className="fixed inset-0 bg-light-on-surface/25 dark:bg-dark-surface/60"
+            className="fixed inset-0 bg-light-on-surface/25 dark:bg-black/55"
             aria-hidden="true"
           />
 
@@ -111,22 +114,22 @@ export function NewTaskModal() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="modal-title"
-              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              initial={{ opacity: 0, scale: 0.97, y: 8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 8 }}
-              transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
-              className="pointer-events-auto w-full max-w-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-xl shadow-xl flex flex-col overflow-hidden"
+              exit={{ opacity: 0, scale: 0.97, y: 8 }}
+              transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
+              className="pointer-events-auto w-full max-w-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-xl overflow-hidden"
             >
               {/* Modal Header */}
-              <header className="px-6 py-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
+              <header className="h-16 px-6 border-b border-light-outline-variant/70 dark:border-dark-outline-variant/70 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <h1
                     id="modal-title"
-                    className="font-headline text-[22px] leading-7 font-semibold text-light-on-surface dark:text-dark-on-surface"
+                    className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface"
                   >
                     {t.modalTitle}
                   </h1>
-                  <span className="font-mono text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                  <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                     {nextTaskKey}
                   </span>
                 </div>
@@ -135,153 +138,132 @@ export function NewTaskModal() {
                   type="button"
                   onClick={() => setIsNewTaskOpen(false)}
                   aria-label="Close modal"
-                  className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant transition-colors hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant transition-colors hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </header>
 
               {/* Form Body */}
-              <form onSubmit={handleSubmit}>
-                <div className="p-6 flex flex-col gap-4">
-                  <div className="flex flex-col gap-1">
-                    <label
-                      htmlFor="task-title"
-                      className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant"
+              <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                <label className="block space-y-1.5">
+                  <span className="block text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    {t.lblTitle}
+                  </span>
+                  <input
+                    id="task-title"
+                    type="text"
+                    autoFocus
+                    value={title}
+                    onChange={(e) => {
+                      setTitle(e.target.value);
+                      if (error) setError(null);
+                    }}
+                    placeholder="e.g. Add rate limiting to webhook endpoints"
+                    className={fieldClass}
+                  />
+                  {error && (
+                    <p className="text-body-sm text-light-error dark:text-dark-error">{error}</p>
+                  )}
+                </label>
+
+                <label className="block space-y-1.5">
+                  <span className="block text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    {t.lblDesc}
+                  </span>
+                  <textarea
+                    id="task-desc"
+                    rows={3}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Context, acceptance criteria, or links..."
+                    className={`${fieldClass} h-auto py-2.5 resize-none`}
+                  />
+                </label>
+
+                {/* 2x2 Property Selectors */}
+                <div className="grid grid-cols-2 gap-4">
+                  <label className="block space-y-1.5">
+                    <span className="block text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      {t.lblStatus}
+                    </span>
+                    <select
+                      id="task-status"
+                      value={status}
+                      onChange={(e) => setStatus(e.target.value as TaskStatus)}
+                      className={fieldClass}
                     >
-                      {t.lblTitle}
-                    </label>
-                    <input
-                      id="task-title"
-                      type="text"
-                      autoFocus
-                      value={title}
-                      onChange={(e) => {
-                        setTitle(e.target.value);
-                        if (error) setError(null);
-                      }}
-                      placeholder="e.g. Add rate limiting to webhook endpoints"
-                      className="w-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-lg px-3 py-2 text-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary"
-                    />
-                    {error && (
-                      <p className="text-xs text-light-error dark:text-dark-error mt-0.5">
-                        {error}
-                      </p>
-                    )}
-                  </div>
+                      <option value="backlog">{t.colBacklog}</option>
+                      <option value="todo">{t.colTodo}</option>
+                      <option value="in-progress">{t.colProgress}</option>
+                      <option value="review">{t.colReview}</option>
+                      <option value="done">{t.colDone}</option>
+                    </select>
+                  </label>
 
-                  <div className="flex flex-col gap-1">
-                    <label
-                      htmlFor="task-desc"
-                      className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                  <label className="block space-y-1.5">
+                    <span className="block text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      {t.lblSignal}
+                    </span>
+                    <select
+                      id="task-signal"
+                      value={signal}
+                      onChange={(e) => setSignal(e.target.value as TaskSignal)}
+                      className={fieldClass}
                     >
-                      {t.lblDesc}
-                    </label>
-                    <textarea
-                      id="task-desc"
-                      rows={3}
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      placeholder="Acceptance criteria or technical notes..."
-                      className="w-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-lg px-3 py-2 text-xs text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary"
-                    />
-                  </div>
+                      <option value="none">{t.tagStandard}</option>
+                      <option value="urgent">{t.tagUrgent}</option>
+                      <option value="bug">{t.tagBug}</option>
+                      <option value="ready">{t.tagReady}</option>
+                    </select>
+                  </label>
 
-                  {/* 2x2 Property Selectors */}
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="flex flex-col gap-1">
-                      <label
-                        htmlFor="task-status"
-                        className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant"
-                      >
-                        {t.lblStatus}
-                      </label>
-                      <select
-                        id="task-status"
-                        value={status}
-                        onChange={(e) => setStatus(e.target.value as TaskStatus)}
-                        className="w-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-lg px-3 py-2 text-xs text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary"
-                      >
-                        <option value="backlog">{t.colBacklog}</option>
-                        <option value="todo">{t.colTodo}</option>
-                        <option value="in-progress">{t.colProgress}</option>
-                        <option value="review">{t.colReview}</option>
-                        <option value="done">{t.colDone}</option>
-                      </select>
-                    </div>
+                  <label className="block space-y-1.5">
+                    <span className="block text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      {t.lblAssignee}
+                    </span>
+                    <select
+                      id="task-owner"
+                      value={resolvedAssigneeId}
+                      onChange={(e) => setAssigneeId(e.target.value as MemberId)}
+                      className={fieldClass}
+                    >
+                      <option value="unassigned">{t.unassigned}</option>
+                      {members.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
 
-                    <div className="flex flex-col gap-1">
-                      <label
-                        htmlFor="task-signal"
-                        className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant"
-                      >
-                        {t.lblSignal}
-                      </label>
-                      <select
-                        id="task-signal"
-                        value={signal}
-                        onChange={(e) => setSignal(e.target.value as TaskSignal)}
-                        className="w-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-lg px-3 py-2 text-xs text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary"
-                      >
-                        <option value="none">{t.tagStandard}</option>
-                        <option value="urgent">{t.tagUrgent}</option>
-                        <option value="bug">{t.tagBug}</option>
-                        <option value="ready">{t.tagReady}</option>
-                      </select>
-                    </div>
-
-                    <div className="flex flex-col gap-1">
-                      <label
-                        htmlFor="task-owner"
-                        className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant"
-                      >
-                        {t.lblAssignee}
-                      </label>
-                      <select
-                        id="task-owner"
-                        value={resolvedAssigneeId}
-                        onChange={(e) => setAssigneeId(e.target.value as MemberId)}
-                        className="w-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-lg px-3 py-2 text-xs text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary"
-                      >
-                        <option value="unassigned">{t.unassigned}</option>
-                        {members.map((m) => (
-                          <option key={m.id} value={m.id}>
-                            {m.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="flex flex-col gap-1">
-                      <label
-                        htmlFor="task-estimate"
-                        className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant"
-                      >
-                        {t.lblEstimate}
-                      </label>
-                      <select
-                        id="task-estimate"
-                        value={estimate}
-                        onChange={(e) => setEstimate(e.target.value)}
-                        className="w-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-lg px-3 py-2 font-mono text-xs text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary"
-                      >
-                        <option value="unscoped">{t.unscoped}</option>
-                        <option value="2">2 pts</option>
-                        <option value="3">3 pts</option>
-                        <option value="5">5 pts</option>
-                        <option value="8">8 pts</option>
-                        <option value="12">12 pts</option>
-                      </select>
-                    </div>
-                  </div>
+                  <label className="block space-y-1.5">
+                    <span className="block text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      {t.lblEstimate}
+                    </span>
+                    <select
+                      id="task-estimate"
+                      value={estimate}
+                      onChange={(e) => setEstimate(e.target.value)}
+                      className={`${fieldClass} font-mono text-mono-sm`}
+                    >
+                      <option value="unscoped">{t.unscoped}</option>
+                      <option value="1">1 pt</option>
+                      <option value="2">2 pts</option>
+                      <option value="3">3 pts</option>
+                      <option value="5">5 pts</option>
+                      <option value="8">8 pts</option>
+                      <option value="12">12 pts</option>
+                    </select>
+                  </label>
                 </div>
 
                 {/* Modal Footer */}
-                <footer className="px-6 py-4 border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex items-center justify-end gap-2">
+                <footer className="pt-4 border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex items-center justify-end gap-3">
                   <button
                     type="button"
                     onClick={() => setIsNewTaskOpen(false)}
-                    className="inline-flex items-center justify-center h-9 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant px-4 rounded-lg text-sm font-medium transition-colors hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer"
+                    className="inline-flex items-center justify-center h-9 px-3.5 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-lg text-label-lg transition-colors hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer"
                   >
                     {t.btnCancel}
                   </button>
@@ -289,7 +271,7 @@ export function NewTaskModal() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="inline-flex items-center justify-center h-9 bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-4 rounded-lg text-sm font-medium transition-colors hover:bg-light-primary-container dark:hover:bg-dark-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                    className="inline-flex items-center justify-center h-9 px-4 bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary rounded-lg text-label-lg transition-colors hover:bg-light-primary-container dark:hover:bg-dark-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                   >
                     {isSubmitting ? 'Creating…' : t.btnCreate}
                   </button>

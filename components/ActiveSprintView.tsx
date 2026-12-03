@@ -7,7 +7,10 @@ import { useWorkspace } from './WorkspaceContext';
 import { Avatar } from './Avatar';
 import { SignalBadge } from './SignalBadge';
 
-const COLUMNS: { id: TaskStatus; labelKey: 'colBacklog' | 'colTodo' | 'colProgress' | 'colReview' | 'colDone' }[] = [
+const COLUMNS: {
+  id: TaskStatus;
+  labelKey: 'colBacklog' | 'colTodo' | 'colProgress' | 'colReview' | 'colDone';
+}[] = [
   { id: 'backlog', labelKey: 'colBacklog' },
   { id: 'todo', labelKey: 'colTodo' },
   { id: 'in-progress', labelKey: 'colProgress' },
@@ -28,9 +31,14 @@ export function ActiveSprintView() {
     showToast,
     canManage,
     canCompleteTask,
+    focusMode,
+    boardState,
+    setBoardState,
+    setFilters,
   } = useWorkspace();
 
   const [mobileColumn, setMobileColumn] = useState<TaskStatus>('in-progress');
+  const [focusedColumn, setFocusedColumn] = useState<TaskStatus>('in-progress');
   const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
   const [dragOverCol, setDragOverCol] = useState<TaskStatus | null>(null);
 
@@ -77,117 +85,204 @@ export function ActiveSprintView() {
     setDragOverCol(null);
   };
 
+  const handleEmptyCreate = () => {
+    setBoardState('normal');
+    setFilters({ search: '', signal: 'all', assigneeId: 'all' });
+    if (canManage) setIsNewTaskOpen(true);
+  };
+
+  const renderCard = (task: TaskItem, focused: boolean) => (
+    <article
+      key={task.id}
+      role="button"
+      tabIndex={0}
+      draggable={canManage}
+      onDragStart={() => {
+        if (canManage) setDraggedTaskId(task.id);
+      }}
+      onDragEnd={() => {
+        setDraggedTaskId(null);
+        setDragOverCol(null);
+      }}
+      onClick={() => setSelectedTaskId(task.id)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setSelectedTaskId(task.id);
+        }
+      }}
+      aria-label={`${task.key}: ${task.title}`}
+      className={`sb-card group rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/80 dark:border-dark-outline-variant/80 p-3 cursor-pointer transition-all duration-150 hover:border-light-outline dark:hover:border-dark-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 ${
+        draggedTaskId === task.id ? 'opacity-50' : ''
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2 mb-1.5">
+        <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          {task.key}
+        </span>
+        <SignalBadge signal={task.signal} />
+      </div>
+      <h3
+        className={`${
+          focused ? 'text-title-md' : 'text-title-sm'
+        } text-light-on-surface dark:text-dark-on-surface mb-3`}
+      >
+        {task.title}
+      </h3>
+      <div className="flex items-center justify-between gap-2 pt-1">
+        {task.commentCount > 0 ? (
+          <span className="inline-flex items-center gap-1 text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="font-mono text-mono-sm">{task.commentCount}</span>
+          </span>
+        ) : (
+          <span />
+        )}
+        <Avatar memberId={task.assigneeId} />
+      </div>
+    </article>
+  );
+
+  const renderSkeleton = () => (
+    <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-4">
+      {COLUMNS.map((col) => (
+        <section
+          key={col.id}
+          className="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-3 space-y-2"
+        >
+          <div className="h-9 flex items-center justify-between px-1">
+            <span className="text-label-md uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              {t[col.labelKey]}
+            </span>
+            <span className="w-5 h-4 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high animate-pulse" />
+          </div>
+          {[0, 1, 2].map((n) => (
+            <div
+              key={n}
+              className="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/50 dark:border-dark-outline-variant/50 p-3 space-y-2.5"
+            >
+              <div className="h-3 w-14 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high animate-pulse" />
+              <div className="h-4 w-full rounded bg-light-surface-container-high dark:bg-dark-surface-container-high animate-pulse" />
+              <div className="h-4 w-3/4 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high animate-pulse" />
+              <div className="flex justify-end pt-1">
+                <div className="w-6 h-6 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high animate-pulse" />
+              </div>
+            </div>
+          ))}
+        </section>
+      ))}
+    </div>
+  );
+
+  const renderEmpty = () => (
+    <div className="h-full min-h-[480px] rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex flex-col items-center justify-center text-center p-8">
+      <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface mb-2">
+        {t.emptyTitle}
+      </h2>
+      <p className="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-md mb-5">
+        {t.emptyBody}
+      </p>
+      {canManage && (
+        <button
+          type="button"
+          onClick={handleEmptyCreate}
+          className="h-9 px-4 rounded-lg bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary hover:bg-light-primary-container inline-flex items-center gap-1.5 text-label-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer"
+        >
+          <Plus className="w-4 h-4" aria-hidden="true" />
+          <span>{t.btnNewTask}</span>
+        </button>
+      )}
+    </div>
+  );
+
+  if (boardState === 'loading') {
+    return <main className="flex-1 p-4 lg:p-6 pb-24">{renderSkeleton()}</main>;
+  }
+
+  if (boardState === 'empty' || sprintTasks.length === 0) {
+    return <main className="flex-1 p-4 lg:p-6 pb-24">{renderEmpty()}</main>;
+  }
+
   if (viewMode === 'list') {
     return (
-      <main className="flex-1 p-4 lg:p-6">
-        <section
-          aria-label="Sprint 24 task list"
-          className="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-xl overflow-hidden"
-        >
-          <div className="px-4 py-3 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <h2 className="font-headline text-base font-semibold text-light-on-surface dark:text-dark-on-surface">
-                Sprint 24 tasks
-              </h2>
-              <span className="inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-xs tabular-nums">
-                {sprintTasks.length}
-              </span>
-            </div>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-start border-collapse">
-              <thead>
-                <tr className="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
-                  <th scope="col" className="py-2.5 px-4 text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant text-start">
-                    Key
-                  </th>
-                  <th scope="col" className="py-2.5 px-3 text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant text-start">
-                    Task
-                  </th>
-                  <th scope="col" className="py-2.5 px-3 text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant text-start">
-                    Status
-                  </th>
-                  <th scope="col" className="py-2.5 px-3 text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant text-start">
-                    Signal
-                  </th>
-                  <th scope="col" className="py-2.5 px-3 text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant text-end">
-                    Estimate
-                  </th>
-                  <th scope="col" className="py-2.5 px-4 text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant text-start">
-                    Owner
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
-                {sprintTasks.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="py-10 text-center text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                      No tasks match your current filters.
-                    </td>
-                  </tr>
-                ) : (
-                  sprintTasks.map((task) => {
-                    const owner = members.find((m) => m.id === task.assigneeId);
+      <main className="flex-1 p-4 lg:p-6 pb-24">
+        <div className="space-y-4">
+          {COLUMNS.map((col) => {
+            const colTasks = tasksByCol[col.id];
+            if (colTasks.length === 0) return null;
+            return (
+              <section
+                key={col.id}
+                aria-label={t[col.labelKey]}
+                className="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/60 overflow-hidden"
+              >
+                <div className="h-10 px-4 flex items-center justify-between border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50">
+                  <span className="text-label-md uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    {t[col.labelKey]}
+                  </span>
+                  <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    {colTasks.length}
+                  </span>
+                </div>
+                <div className="divide-y divide-light-outline-variant/50 dark:divide-dark-outline-variant/50 bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
+                  {colTasks.map((task) => {
                     const canChangeStatus = canCompleteTask(task.id);
                     const statusOptions = COLUMNS.filter(
-                      (col) => canManage || col.id === task.status || col.id === 'done'
+                      (option) => canManage || option.id === task.status || option.id === 'done'
                     );
                     return (
-                      <tr
+                      <div
                         key={task.id}
+                        role="button"
+                        tabIndex={0}
                         onClick={() => setSelectedTaskId(task.id)}
-                        className="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors cursor-pointer"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setSelectedTaskId(task.id);
+                          }
+                        }}
+                        className="px-4 py-3 flex items-center justify-between gap-4 cursor-pointer hover:bg-light-surface-container/60 dark:hover:bg-dark-surface-container/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
                       >
-                        <td className="py-3 px-4 font-mono text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">
-                          {task.key}
-                        </td>
-                        <td className="py-3 px-3 text-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
-                          {task.title}
-                        </td>
-                        <td className="py-3 px-3 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
+                            {task.key}
+                          </span>
+                          <span className="text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">
+                            {task.title}
+                          </span>
+                          <SignalBadge signal={task.signal} />
+                        </div>
+                        <div className="flex items-center gap-3 shrink-0">
+                          {task.commentCount > 0 && (
+                            <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                              {task.commentCount}
+                            </span>
+                          )}
                           <select
                             aria-label={`Status for ${task.key}`}
                             value={task.status}
                             disabled={!canChangeStatus}
+                            onClick={(e) => e.stopPropagation()}
                             onChange={(e) => moveTaskStatus(task.id, e.target.value as TaskStatus)}
-                            className="h-7 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-2 text-xs text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="h-7 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-2 text-label-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary disabled:opacity-50 disabled:cursor-not-allowed"
                           >
-                            {statusOptions.map((col) => (
-                              <option key={col.id} value={col.id}>
-                                {t[col.labelKey]}
+                            {statusOptions.map((option) => (
+                              <option key={option.id} value={option.id}>
+                                {t[option.labelKey]}
                               </option>
                             ))}
                           </select>
-                        </td>
-                        <td className="py-3 px-3 whitespace-nowrap">
-                          <SignalBadge signal={task.signal} />
-                        </td>
-                        <td className="py-3 px-3 font-mono text-xs text-light-on-surface dark:text-dark-on-surface tabular-nums text-end whitespace-nowrap">
-                          {task.estimatePts ? `${task.estimatePts} pts` : '—'}
-                        </td>
-                        <td className="py-3 px-4 whitespace-nowrap">
-                          {owner ? (
-                            <div className="flex items-center gap-2">
-                              <Avatar memberId={owner.id} />
-                              <span className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                                {owner.name}
-                              </span>
-                            </div>
-                          ) : (
-                            <span className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                              {t.unassigned}
-                            </span>
-                          )}
-                        </td>
-                      </tr>
+                          <Avatar memberId={task.assigneeId} />
+                        </div>
+                      </div>
                     );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
+                  })}
+                </div>
+              </section>
+            );
+          })}
+        </div>
       </main>
     );
   }
@@ -195,8 +290,8 @@ export function ActiveSprintView() {
   return (
     <div className="flex-1 flex flex-col">
       {/* Mobile Status Column Tabs (< md) */}
-      <div className="md:hidden bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant px-4 py-2 overflow-x-auto">
-        <div className="flex items-center gap-1" role="tablist" aria-label="Sprint status columns">
+      <div className="md:hidden sticky top-14 z-20 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50 overflow-x-auto no-scrollbar">
+        <div className="flex items-center px-3 min-w-max" role="tablist" aria-label="Sprint columns">
           {COLUMNS.map((col) => {
             const count = tasksByCol[col.id].length;
             const selected = mobileColumn === col.id;
@@ -207,13 +302,16 @@ export function ActiveSprintView() {
                 type="button"
                 aria-selected={selected}
                 onClick={() => setMobileColumn(col.id)}
-                className={`shrink-0 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                className={`relative shrink-0 min-h-[44px] px-3 inline-flex items-center text-label-lg whitespace-nowrap cursor-pointer transition-colors ${
                   selected
-                    ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
-                    : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container'
+                    ? 'text-light-primary dark:text-dark-primary font-semibold'
+                    : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
                 }`}
               >
                 {t[col.labelKey]} ({count})
+                {selected && (
+                  <span className="absolute bottom-0 start-2 end-2 h-0.5 rounded-full bg-light-primary dark:bg-dark-primary" />
+                )}
               </button>
             );
           })}
@@ -221,193 +319,170 @@ export function ActiveSprintView() {
       </div>
 
       {/* Mobile Single Active Column */}
-      <main className="md:hidden flex-1 p-4 flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">
-            {t[COLUMNS.find((c) => c.id === mobileColumn)!.labelKey]}
-          </h2>
-          <span className="inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-xs tabular-nums">
-            {tasksByCol[mobileColumn].length}
-          </span>
-        </div>
-
-        <div className="flex flex-col gap-3">
-          {tasksByCol[mobileColumn].length === 0 ? (
-            <div className="border border-dashed border-light-outline-variant dark:border-dark-outline-variant rounded-xl p-6 text-center flex flex-col items-center gap-2">
-              <p className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                No tasks in this column.
-              </p>
-              {canManage && (
-                <button
-                  type="button"
-                  onClick={() => setIsNewTaskOpen(true)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-light-primary dark:text-dark-primary hover:underline cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{t.btnNewTask}</span>
-                </button>
-              )}
-            </div>
-          ) : (
-            tasksByCol[mobileColumn].map((task) => {
-              const owner = members.find((m) => m.id === task.assigneeId);
-              return (
-                <article
-                  key={task.id}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setSelectedTaskId(task.id)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setSelectedTaskId(task.id);
-                    }
-                  }}
-                  className="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-xl p-4 flex flex-col gap-2 shadow-xs transition-colors hover:border-light-primary dark:hover:border-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                      {task.key}
-                    </span>
-                    <SignalBadge signal={task.signal} />
-                  </div>
-                  <p className="text-base font-semibold text-light-on-surface dark:text-dark-on-surface text-balance">
-                    {task.title}
-                  </p>
-                  <div className="flex items-center justify-between pt-1">
-                    {task.commentCount > 0 ? (
-                      <div className="flex items-center gap-1 text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                        <MessageSquare className="w-4 h-4" aria-hidden="true" />
-                        <span className="font-mono text-xs tabular-nums">{task.commentCount}</span>
-                      </div>
-                    ) : (
-                      <span />
-                    )}
-                    {owner && (
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                          {owner.name}
-                        </span>
-                        <Avatar memberId={owner.id} />
-                      </div>
-                    )}
-                  </div>
-                </article>
-              );
-            })
-          )}
+      <main className="md:hidden flex-1 px-4 py-4 pb-24">
+        <div className="space-y-3">
+          {tasksByCol[mobileColumn].map((task) => (
+            <article
+              key={task.id}
+              role="button"
+              tabIndex={0}
+              onClick={() => setSelectedTaskId(task.id)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setSelectedTaskId(task.id);
+                }
+              }}
+              aria-label={`${task.key}: ${task.title}`}
+              className="sb-card rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/80 dark:border-dark-outline-variant/80 p-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
+            >
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  {task.key}
+                </span>
+                <SignalBadge signal={task.signal} />
+              </div>
+              <h2 className="text-title-sm text-light-on-surface dark:text-dark-on-surface line-clamp-2 mb-3">
+                {task.title}
+              </h2>
+              <div className="flex items-center justify-end gap-3">
+                {task.commentCount > 0 && (
+                  <span className="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">
+                    {task.commentCount}
+                  </span>
+                )}
+                <Avatar memberId={task.assigneeId} />
+              </div>
+            </article>
+          ))}
         </div>
       </main>
 
-      {/* Desktop 5-Column Kanban Board (md+) */}
-      <main className="hidden md:block flex-1 p-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-4 items-start">
-          {COLUMNS.map((col) => {
-            const colTasks = tasksByCol[col.id];
-            const isOver = dragOverCol === col.id;
-            return (
-              <section
-                key={col.id}
-                aria-labelledby={`col-${col.id}`}
-                onDragOver={(e) => {
-                  if (!canManage) return;
-                  e.preventDefault();
-                  if (dragOverCol !== col.id) setDragOverCol(col.id);
-                }}
-                onDragLeave={() => {
-                  if (!canManage) return;
-                  if (dragOverCol === col.id) setDragOverCol(null);
-                }}
-                onDrop={(e) => {
-                  if (!canManage) return;
-                  e.preventDefault();
-                  handleDrop(col.id);
-                }}
-                className={`rounded-lg p-3 flex flex-col gap-3 transition-colors duration-150 ${
-                  isOver
-                    ? 'bg-light-secondary-container/50 dark:bg-dark-secondary-container/40 ring-2 ring-light-primary dark:ring-dark-primary'
-                    : 'bg-light-surface-container-low dark:bg-dark-surface-container-low'
-                }`}
-              >
-                <div className="flex items-center justify-between px-1">
-                  <h2
-                    id={`col-${col.id}`}
-                    className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider"
-                  >
-                    {t[col.labelKey]}
-                  </h2>
-                  <span
-                    role="status"
-                    className="inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-xs tabular-nums"
-                  >
-                    {colTasks.length}
-                  </span>
-                </div>
+      {canManage && (
+        <button
+          type="button"
+          onClick={() => setIsNewTaskOpen(true)}
+          aria-label={t.btnNewTask}
+          className="md:hidden fixed bottom-4 end-4 z-30 w-14 h-14 rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary hover:bg-light-primary-container sb-card flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer"
+        >
+          <Plus className="w-6 h-6" aria-hidden="true" />
+        </button>
+      )}
 
-                <div className="flex flex-col gap-2 min-h-[120px]">
-                  {colTasks.length === 0 ? (
-                    <div className="border border-dashed border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-4 text-center">
-                      <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                        {canManage ? 'Drop tasks here' : 'No tasks in this column'}
-                      </p>
+      {/* Desktop Board (md+) */}
+      <main className="hidden md:block flex-1 p-6 pb-24">
+        {focusMode ? (
+          <div className="flex gap-4 items-stretch min-h-[760px]">
+            {COLUMNS.map((col) => {
+              const colTasks = tasksByCol[col.id];
+              const isFocused = col.id === focusedColumn;
+              if (!isFocused) {
+                return (
+                  <button
+                    key={col.id}
+                    type="button"
+                    onClick={() => setFocusedColumn(col.id)}
+                    aria-label={`${t[col.labelKey]} (${colTasks.length})`}
+                    className="w-10 shrink-0 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/70 py-4 flex flex-col items-center justify-between hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer"
+                  >
+                    <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      {colTasks.length}
+                    </span>
+                    <span className="sb-vertical-label text-label-md uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      {t[col.labelKey]}
+                    </span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-light-outline-variant dark:bg-dark-outline-variant" />
+                  </button>
+                );
+              }
+              return (
+                <section
+                  key={col.id}
+                  aria-label={t[col.labelKey]}
+                  onDragOver={(e) => {
+                    if (!canManage) return;
+                    e.preventDefault();
+                    if (dragOverCol !== col.id) setDragOverCol(col.id);
+                  }}
+                  onDragLeave={() => {
+                    if (!canManage) return;
+                    if (dragOverCol === col.id) setDragOverCol(null);
+                  }}
+                  onDrop={(e) => {
+                    if (!canManage) return;
+                    e.preventDefault();
+                    handleDrop(col.id);
+                  }}
+                  className={`flex-1 min-w-0 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border p-4 flex flex-col transition-colors ${
+                    dragOverCol === col.id
+                      ? 'border-light-primary ring-2 ring-light-primary dark:border-dark-primary dark:ring-dark-primary'
+                      : 'border-light-outline-variant/70 dark:border-dark-outline-variant/70'
+                  }`}
+                >
+                  <div className="h-9 flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-label-md uppercase tracking-wider text-light-on-surface dark:text-dark-on-surface">
+                        {t[col.labelKey]}
+                      </span>
+                      <span className="font-mono text-mono-sm px-2 py-0.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                        {colTasks.length}
+                      </span>
                     </div>
-                  ) : (
-                    colTasks.map((task) => (
-                      <article
-                        key={task.id}
-                        role="button"
-                        tabIndex={0}
-                        draggable={canManage}
-                        onDragStart={() => {
-                          if (canManage) setDraggedTaskId(task.id);
-                        }}
-                        onDragEnd={() => {
-                          setDraggedTaskId(null);
-                          setDragOverCol(null);
-                        }}
-                        onClick={() => setSelectedTaskId(task.id)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            setSelectedTaskId(task.id);
-                          }
-                        }}
-                        className={`bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-[10px] p-3 flex flex-col gap-2 shadow-xs transition-colors duration-150 hover:border-light-primary dark:hover:border-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer ${
-                          draggedTaskId === task.id ? 'opacity-50' : ''
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                            {task.key}
-                          </span>
-                          <SignalBadge signal={task.signal} />
-                        </div>
-
-                        <p className="text-sm font-semibold text-light-on-surface dark:text-dark-on-surface text-balance leading-5">
-                          {task.title}
-                        </p>
-
-                        <div className="flex items-center justify-between pt-1">
-                          {task.commentCount > 0 ? (
-                            <div className="flex items-center gap-1 text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                              <MessageSquare className="w-4 h-4" aria-hidden="true" />
-                              <span className="font-mono text-xs tabular-nums">
-                                {task.commentCount}
-                              </span>
-                            </div>
-                          ) : (
-                            <span />
-                          )}
-                          <Avatar memberId={task.assigneeId} />
-                        </div>
-                      </article>
-                    ))
-                  )}
-                </div>
-              </section>
-            );
-          })}
-        </div>
+                  </div>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                    {colTasks.map((task) => renderCard(task, true))}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-4 items-start">
+            {COLUMNS.map((col) => {
+              const colTasks = tasksByCol[col.id];
+              const isOver = dragOverCol === col.id;
+              return (
+                <section
+                  key={col.id}
+                  aria-label={t[col.labelKey]}
+                  onDragOver={(e) => {
+                    if (!canManage) return;
+                    e.preventDefault();
+                    if (dragOverCol !== col.id) setDragOverCol(col.id);
+                  }}
+                  onDragLeave={() => {
+                    if (!canManage) return;
+                    if (dragOverCol === col.id) setDragOverCol(null);
+                  }}
+                  onDrop={(e) => {
+                    if (!canManage) return;
+                    e.preventDefault();
+                    handleDrop(col.id);
+                  }}
+                  className={`rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border p-3 transition-colors ${
+                    isOver
+                      ? 'border-light-primary ring-2 ring-light-primary dark:border-dark-primary dark:ring-dark-primary'
+                      : 'border-light-outline-variant/60 dark:border-dark-outline-variant/60'
+                  }`}
+                >
+                  <div className="h-9 flex items-center justify-between px-0.5 mb-2">
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-label-md uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                        {t[col.labelKey]}
+                      </h2>
+                      <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                        {colTasks.length}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="space-y-2 min-h-[120px]">
+                    {colTasks.map((task) => renderCard(task, false))}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        )}
       </main>
     </div>
   );
