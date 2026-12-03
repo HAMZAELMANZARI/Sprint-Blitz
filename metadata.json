@@ -1,0 +1,6 @@
+{
+  "name": "Sprint Blitz",
+  "description": "Agile sprint board, backlog grooming, sprint planning, and team workload workspace.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
