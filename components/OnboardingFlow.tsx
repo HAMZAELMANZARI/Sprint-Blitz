@@ -167,7 +167,7 @@ function PathSelection({ onSelect }: { onSelect: (path: Path) => void }) {
   const [selected, setSelected] = useState<Path | null>(null);
 
   const cardClass = (path: Path) =>
-    `relative h-full text-left rounded-ob-card p-6 flex flex-col justify-between gap-4 transition-colors duration-200 ease-out min-h-[44px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-accent focus-visible:ring-offset-2 ${
+    `relative h-full text-start rounded-ob-card p-6 flex flex-col justify-between gap-4 transition-colors duration-200 ease-out min-h-[44px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-accent focus-visible:ring-offset-2 ${
       selected === path
         ? 'border-2 border-ob-accent bg-ob-accent-tint'
         : 'border border-ob-border bg-ob-surface shadow-ob-soft hover:border-ob-border-strong'
@@ -194,7 +194,7 @@ function PathSelection({ onSelect }: { onSelect: (path: Path) => void }) {
           className={cardClass('create')}
         >
           {selected === 'create' && (
-            <span className="absolute top-4 right-4 w-6 h-6 rounded-ob-pill bg-ob-accent text-ob-on-accent flex items-center justify-center">
+            <span className="absolute top-4 end-4 w-6 h-6 rounded-ob-pill bg-ob-accent text-ob-on-accent flex items-center justify-center">
               <Check className="w-4 h-4" aria-hidden="true" />
             </span>
           )}
@@ -221,7 +221,7 @@ function PathSelection({ onSelect }: { onSelect: (path: Path) => void }) {
           className={cardClass('join')}
         >
           {selected === 'join' && (
-            <span className="absolute top-4 right-4 w-6 h-6 rounded-ob-pill bg-ob-accent text-ob-on-accent flex items-center justify-center">
+            <span className="absolute top-4 end-4 w-6 h-6 rounded-ob-pill bg-ob-accent text-ob-on-accent flex items-center justify-center">
               <Check className="w-4 h-4" aria-hidden="true" />
             </span>
           )}
@@ -1107,7 +1107,7 @@ function SuccessStep() {
         </p>
       </header>
 
-      <div className="flex items-center justify-center gap-3 pt-2">
+      <div className="flex w-full flex-col items-stretch justify-center gap-3 pt-2 sm:w-auto sm:flex-row sm:items-center">
         <button type="button" onClick={() => leave('active-sprint')} className={OB_PRIMARY}>
           Open project
         </button>

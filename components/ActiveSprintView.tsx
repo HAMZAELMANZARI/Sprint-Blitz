@@ -290,7 +290,7 @@ export function ActiveSprintView() {
   return (
     <div className="flex-1 flex flex-col">
       {/* Mobile Status Column Tabs (< md) */}
-      <div className="md:hidden sticky top-14 z-20 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50 overflow-x-auto no-scrollbar">
+      <div className="md:hidden sticky top-16 z-20 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50 overflow-x-auto no-scrollbar">
         <div className="flex items-center px-3 min-w-max" role="tablist" aria-label="Sprint columns">
           {COLUMNS.map((col) => {
             const count = tasksByCol[col.id].length;
@@ -321,7 +321,12 @@ export function ActiveSprintView() {
       {/* Mobile Single Active Column */}
       <main className="md:hidden flex-1 px-4 py-4 pb-24">
         <div className="space-y-3">
-          {tasksByCol[mobileColumn].map((task) => (
+          {tasksByCol[mobileColumn].length === 0 ? (
+            <p className="rounded-xl border border-dashed border-light-outline-variant dark:border-dark-outline-variant p-6 text-center text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              {t.emptyTitle}
+            </p>
+          ) : (
+            tasksByCol[mobileColumn].map((task) => (
             <article
               key={task.id}
               role="button"
@@ -354,7 +359,8 @@ export function ActiveSprintView() {
                 <Avatar memberId={task.assigneeId} />
               </div>
             </article>
-          ))}
+            ))
+          )}
         </div>
       </main>
 

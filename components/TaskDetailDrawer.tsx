@@ -137,7 +137,7 @@ export function TaskDetailDrawer() {
               </div>
 
               {/* Metadata Grid */}
-              <div className="grid grid-cols-2 gap-4 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-4">
                 <label className="space-y-1">
                   <span className="block text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
                     {t.lblStatus}

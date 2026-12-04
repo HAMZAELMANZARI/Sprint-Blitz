@@ -10,16 +10,30 @@ export function AppHeader() {
   const { mobileOpen, setMobileOpen, triggerRef } = useShell();
 
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [userOpen, setUserOpen] = useState(false);
   const [unread, setUnread] = useState<number>(() => {
     if (typeof window === 'undefined') return 3;
     return localStorage.getItem('sb_test_notif') !== '0' ? 3 : 0;
   });
 
   const notifRef = useRef<HTMLDivElement>(null);
-  const userRef = useRef<HTMLDivElement>(null);
 
-  // ... (keep event listeners for outside click and custom notif event) ...
+  useEffect(() => {
+    if (!notificationsOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (notifRef.current && !notifRef.current.contains(event.target as Node)) {
+        setNotificationsOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setNotificationsOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [notificationsOpen]);
 
   const initials = (authEmail ?? 'Sarah Jenkins')
     .split(/[@ .]/)
@@ -99,7 +113,7 @@ export function AppHeader() {
           <div ref={notifRef} className="relative">
             <button
               type="button"
-              onClick={() => { setNotificationsOpen((v) => !v); setUserOpen(false); }}
+              onClick={() => { setNotificationsOpen((v) => !v); }}
               className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container dark:border-dark-outline-variant dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
             >
               <Bell className="h-4 w-4" aria-hidden="true" />
@@ -108,7 +122,7 @@ export function AppHeader() {
 
             {notificationsOpen && (
               <div
-                className="absolute end-0 top-full mt-2 z-50 w-[calc(100vw-32px)] max-w-sm overflow-hidden rounded-xl border border-light-outline-variant bg-light-surface-container-lowest shadow-xl dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest sm:w-80"
+                className="fixed start-2 end-2 top-[4.25rem] z-50 overflow-hidden rounded-xl border border-light-outline-variant bg-light-surface-container-lowest shadow-xl dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest sm:absolute sm:start-auto sm:end-0 sm:top-full sm:mt-2 sm:w-80"
               >
                 <div className="flex items-center justify-between border-b border-light-outline-variant px-4 py-3 dark:border-dark-outline-variant">
                   <h2 className="text-title-sm font-semibold text-light-on-surface dark:text-dark-on-surface">{t.notifTitle}</h2>
