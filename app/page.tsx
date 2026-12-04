@@ -61,7 +61,7 @@ function WorkspaceShell() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 12 }}
               transition={{ duration: 0.16 }}
-              className="fixed bottom-16 lg:bottom-6 end-4 lg:end-6 z-50 bg-light-inverse-surface dark:bg-dark-inverse-surface text-light-inverse-on-surface dark:text-dark-inverse-on-surface px-4 py-2.5 rounded-lg shadow-lg text-xs font-medium"
+              className="fixed bottom-24 lg:bottom-6 end-4 lg:end-6 z-50 max-w-[calc(100vw-2rem)] bg-light-inverse-surface dark:bg-dark-inverse-surface text-light-inverse-on-surface dark:text-dark-inverse-on-surface px-4 py-2.5 rounded-lg shadow-lg text-xs font-medium"
             >
               {toastMessage}
             </motion.div>

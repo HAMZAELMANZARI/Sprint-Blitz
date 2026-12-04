@@ -118,10 +118,10 @@ export function NewTaskModal() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97, y: 8 }}
               transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-              className="pointer-events-auto w-full max-w-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-xl overflow-hidden"
+              className="pointer-events-auto w-full max-w-lg max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-xl"
             >
               {/* Modal Header */}
-              <header className="h-16 px-6 border-b border-light-outline-variant/70 dark:border-dark-outline-variant/70 flex items-center justify-between gap-3">
+              <header className="h-16 px-4 sm:px-6 shrink-0 border-b border-light-outline-variant/70 dark:border-dark-outline-variant/70 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <h1
                     id="modal-title"
@@ -145,7 +145,7 @@ export function NewTaskModal() {
               </header>
 
               {/* Form Body */}
-              <form onSubmit={handleSubmit} className="p-6 space-y-4">
+              <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 overflow-y-auto">
                 <label className="block space-y-1.5">
                   <span className="block text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
                     {t.lblTitle}
@@ -182,7 +182,7 @@ export function NewTaskModal() {
                 </label>
 
                 {/* 2x2 Property Selectors */}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
                   <label className="block space-y-1.5">
                     <span className="block text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
                       {t.lblStatus}

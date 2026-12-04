@@ -84,8 +84,8 @@ export function TeamView() {
   return (
     <main className="flex-1 p-4 lg:p-6 pb-24 space-y-6">
       {/* 4-Card Summary Strip */}
-      <section aria-label="Team summary" className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-        <article className="sb-card rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/80 dark:border-dark-outline-variant/80 p-4 space-y-2">
+      <section aria-label="Team summary" className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+        <article className="sb-card rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/80 dark:border-dark-outline-variant/80 p-3 sm:p-4 space-y-2">
           <span className="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
             {t.mContrib}
           </span>
@@ -99,7 +99,7 @@ export function TeamView() {
           </div>
         </article>
 
-        <article className="sb-card rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/80 dark:border-dark-outline-variant/80 p-4 space-y-2">
+        <article className="sb-card rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/80 dark:border-dark-outline-variant/80 p-3 sm:p-4 space-y-2">
           <span className="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
             {t.mProgress}
           </span>
@@ -124,7 +124,7 @@ export function TeamView() {
           </div>
         </article>
 
-        <article className="sb-card rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/80 dark:border-dark-outline-variant/80 p-4 space-y-2">
+        <article className="sb-card rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/80 dark:border-dark-outline-variant/80 p-3 sm:p-4 space-y-2">
           <span className="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
             {t.mReview}
           </span>
@@ -149,7 +149,7 @@ export function TeamView() {
           </div>
         </article>
 
-        <article className="sb-card rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/80 dark:border-dark-outline-variant/80 p-4 space-y-2">
+        <article className="sb-card rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/80 dark:border-dark-outline-variant/80 p-3 sm:p-4 space-y-2">
           <span className="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
             {t.mDone}
           </span>
@@ -176,7 +176,7 @@ export function TeamView() {
               key={member.id}
               className="sb-card rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/80 dark:border-dark-outline-variant/80 p-4 space-y-4"
             >
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-3 sm:flex-nowrap sm:items-center">
                 <div className="flex items-center gap-3 min-w-0">
                   <Avatar memberId={member.id} />
                   <div className="min-w-0">
@@ -188,7 +188,7 @@ export function TeamView() {
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center justify-end gap-2 shrink-0">
                   <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
                     {totalPts} / {member.capacityPts} pts
                   </span>

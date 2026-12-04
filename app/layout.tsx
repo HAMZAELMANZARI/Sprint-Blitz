@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Wix_Madefor_Display, Instrument_Sans, Red_Hat_Mono, Inter } from 'next/font/google';
 import './globals.css';
 
@@ -29,6 +29,16 @@ const inter = Inter({
   variable: '--font-inter',
   display: 'swap',
 });
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F9F9FA' },
+    { media: '(prefers-color-scheme: dark)', color: '#111415' },
+  ],
+};
 
 export const metadata: Metadata = {
   title: 'Sprint Blitz — Sprint 24: Core Updates',
