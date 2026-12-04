@@ -466,6 +466,9 @@ create policy workspace_members_delete_admin on public.workspace_members
 drop policy if exists sprints_insert_writer on public.sprints;
 drop policy if exists sprints_update_writer on public.sprints;
 drop policy if exists sprints_delete_writer on public.sprints;
+drop policy if exists sprints_insert_admin on public.sprints;
+drop policy if exists sprints_update_admin on public.sprints;
+drop policy if exists sprints_delete_admin on public.sprints;
 create policy sprints_insert_admin on public.sprints
   for insert to authenticated
   with check (public.is_workspace_owner_or_admin(workspace_id));
@@ -481,6 +484,10 @@ create policy sprints_delete_admin on public.sprints
 drop policy if exists tasks_insert_writer on public.tasks;
 drop policy if exists tasks_update_writer on public.tasks;
 drop policy if exists tasks_delete_writer on public.tasks;
+drop policy if exists tasks_insert_admin on public.tasks;
+drop policy if exists tasks_update_admin on public.tasks;
+drop policy if exists tasks_update_assigned_member on public.tasks;
+drop policy if exists tasks_delete_admin on public.tasks;
 create policy tasks_insert_admin on public.tasks
   for insert to authenticated
   with check (public.is_workspace_owner_or_admin(workspace_id));
@@ -566,6 +573,9 @@ create trigger tasks_enforce_member_update
 drop policy if exists checklist_insert_writer on public.task_checklist_items;
 drop policy if exists checklist_update_writer on public.task_checklist_items;
 drop policy if exists checklist_delete_writer on public.task_checklist_items;
+drop policy if exists checklist_insert_admin on public.task_checklist_items;
+drop policy if exists checklist_update_admin on public.task_checklist_items;
+drop policy if exists checklist_delete_admin on public.task_checklist_items;
 create policy checklist_insert_admin on public.task_checklist_items
   for insert to authenticated with check (public.is_workspace_owner_or_admin(workspace_id));
 create policy checklist_update_admin on public.task_checklist_items
@@ -576,6 +586,9 @@ create policy checklist_delete_admin on public.task_checklist_items
 drop policy if exists comments_insert_writer on public.task_comments;
 drop policy if exists comments_update_author on public.task_comments;
 drop policy if exists comments_delete_author on public.task_comments;
+drop policy if exists comments_insert_admin on public.task_comments;
+drop policy if exists comments_update_admin on public.task_comments;
+drop policy if exists comments_delete_admin on public.task_comments;
 create policy comments_insert_admin on public.task_comments
   for insert to authenticated with check (public.is_workspace_owner_or_admin(workspace_id));
 create policy comments_update_admin on public.task_comments
@@ -585,6 +598,8 @@ create policy comments_delete_admin on public.task_comments
 
 drop policy if exists attachments_insert_writer on public.task_attachments;
 drop policy if exists attachments_delete_writer on public.task_attachments;
+drop policy if exists attachments_insert_admin on public.task_attachments;
+drop policy if exists attachments_delete_admin on public.task_attachments;
 create policy attachments_insert_admin on public.task_attachments
   for insert to authenticated with check (public.is_workspace_owner_or_admin(workspace_id));
 create policy attachments_delete_admin on public.task_attachments

@@ -126,7 +126,6 @@ docs/                Database design and release documentation
 - Node.js 20 or later
 - npm
 - A Supabase project for authenticated or persisted deployments
-- A Gemini API key only if AI features are enabled
 
 ### 1. Install dependencies
 
@@ -153,7 +152,6 @@ Server-only configuration:
 
 ```env
 SUPABASE_SERVICE_ROLE_KEY="YOUR_SERVICE_ROLE_KEY"
-GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
 ONBOARDING_TEST_MODE="false"
 ```
 
